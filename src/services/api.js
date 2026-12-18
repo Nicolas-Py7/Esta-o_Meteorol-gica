@@ -134,11 +134,11 @@ export const SENSORES = [
     nome: 'Luminosidade',
     titulo: 'Sensor de Luminosidade',
     funcao: 'Mede a intensidade da luz no ambiente.',
-    unidade: 'lx',
+    unidade: '%',
     icone: Sun,
     cor: '#facc15',
     minimo: 0,
-    maximo: 1000,
+    maximo: 100,
     idealMin: null, // sem faixa "ideal": luz varia com o horário
     idealMax: null,
     casas: 0,

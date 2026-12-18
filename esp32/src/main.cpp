@@ -48,16 +48,35 @@ void lerDHT() {
 }
 
 void lerLuminosidade() {
-  float leituraBruta = analogRead(Pino_luminosidade);
-  float porcentagem = map(leituraBruta, 0, 4095, 0, 100);
+  int leituraBruta = analogRead(Pino_luminosidade);
+  float porcentagem = map(leituraBruta, 4095, 0, 0, 100);
   leituraAtual.luminosidade = porcentagem;
 }
 
 
 void enviar_dados() {
 
-  if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("WiFi desconectado!");
+  bool leituraValida() {
+    if (isnan(leituraAtual.temperatura) || isnan(leituraAtual.umidadeAtm)) {
+      Serial.println("ERRO: falha na leitura do DHT22.");
+      return false;
+    }
+    // BMP180 trabalha entre 300 e 1100 hPa; fora disso a leitura é lixo
+    if (isnan(leituraAtual.pressaoAtm) || leituraAtual.pressaoAtm < 300 || leituraAtual.pressaoAtm > 1100) {
+      Serial.println("ERRO: leitura de pressão inválida (BMP180).");
+      return false;
+    }
+    return true;
+  }
+
+    if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("WiFi desconectado! Tentando reconectar...");
+    WiFi.reconnect();
+    return;
+  }
+
+  if (!leituraValida()) {
+    Serial.println("Leitura descartada, nada foi enviado.");
     return;
   }
 
@@ -127,13 +146,13 @@ void setup() {
   Serial.println("Conectado!");
 
   if (!bmp.begin()) {
-    Serial.println(
-      "Erro: Sensor BMP180 não encontrado."
-    );
-    while (1) {}
+    Serial.println("Erro: Sensor BMP180 não encontrado. Reiniciando em 5 s...");
+    delay(5000);
+    ESP.restart();
   }
 
   dht.begin();
+  delay(2000);  // o DHT22 precisa de ~2 s antes da primeira leitura
   pinMode(Pino_Umidade_Solo, INPUT);
   pinMode(Pino_luminosidade, INPUT);
   Serial.println(
