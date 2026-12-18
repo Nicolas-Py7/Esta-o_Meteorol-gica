@@ -39,3 +39,7 @@ dist-ssr
 # Python
 __pycache__/
 *.py[cod]
+# Ambientes virtuais Python
+.venv/
+venv/
+ENV/
