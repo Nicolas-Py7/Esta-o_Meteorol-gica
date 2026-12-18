@@ -5,12 +5,25 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from contextlib import asynccontextmanager
 from datetime import datetime
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-DATABASE_URL = "postgresql+asyncpg://postgres:%23Ngpc2008@localhost:5432/Estacao-meteorologica"
+load_dotenv(Path(__file__).with_name(".env"))
+
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+
+if not DB_PASSWORD:
+    raise RuntimeError("A variável DB_PASSWORD não foi configurada.")
+
+DATABASE_URL = (
+    f"postgresql+asyncpg://postgres:{DB_PASSWORD}"
+    "@localhost:5432/Estacao-meteorologica"
+)
 
 engine = create_async_engine(
     DATABASE_URL,
-    echo=True
+    echo=False
 )
 
 AsyncSessionLocal = async_sessionmaker(

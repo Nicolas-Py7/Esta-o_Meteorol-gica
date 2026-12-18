@@ -11,4 +11,5 @@ dependencies = [
     "psycopg2-binary>=2.9.12",
     "sqlalchemy>=2.0.52",
     "uvicorn>=0.52.4",
+    "python-dotenv>=1.2.2",
 ]
