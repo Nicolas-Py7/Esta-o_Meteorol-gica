@@ -34,7 +34,7 @@ DadosEstacao leituraAtual;
 
 void umidade() {
   int leituraBruta = analogRead(Pino_Umidade_Solo);
-  float porcentagem = map(leituraBruta, 4095, 0, 0, 100);
+  float porcentagem = (4095.0 - leituraBruta) * 100.0 / 4095.0;
   leituraAtual.umidadeSolo = porcentagem;
 }
 
@@ -49,27 +49,30 @@ void lerDHT() {
 
 void lerLuminosidade() {
   int leituraBruta = analogRead(Pino_luminosidade);
-  float porcentagem = map(leituraBruta, 4095, 0, 0, 100);
+  float porcentagem = (4095.0 - leituraBruta) * 100.0 / 4095.0;
   leituraAtual.luminosidade = porcentagem;
 }
 
 
-void enviar_dados() {
 
-  bool leituraValida() {
-    if (isnan(leituraAtual.temperatura) || isnan(leituraAtual.umidadeAtm)) {
-      Serial.println("ERRO: falha na leitura do DHT22.");
-      return false;
-    }
-    // BMP180 trabalha entre 300 e 1100 hPa; fora disso a leitura é lixo
-    if (isnan(leituraAtual.pressaoAtm) || leituraAtual.pressaoAtm < 300 || leituraAtual.pressaoAtm > 1100) {
-      Serial.println("ERRO: leitura de pressão inválida (BMP180).");
-      return false;
-    }
-    return true;
+bool leituraValida() {
+  if (isnan(leituraAtual.temperatura) || isnan(leituraAtual.umidadeAtm)) {
+    Serial.println("ERRO: falha na leitura do DHT22.");
+    return false;
   }
 
-    if (WiFi.status() != WL_CONNECTED) {
+  if (isnan(leituraAtual.pressaoAtm) ||
+      leituraAtual.pressaoAtm < 300 ||
+      leituraAtual.pressaoAtm > 1100) {
+    Serial.println("ERRO: leitura de pressão inválida (BMP180).");
+    return false;
+  }
+
+  return true;
+}
+
+void enviar_dados() {
+  if (WiFi.status() != WL_CONNECTED) {
     Serial.println("WiFi desconectado! Tentando reconectar...");
     WiFi.reconnect();
     return;
@@ -94,13 +97,11 @@ void enviar_dados() {
   http.addHeader("Content-Type", "application/json");
 
   String json = "{";
-
-  json += "\"temperatura\":" + String(leituraAtual.temperatura) + ",";
-  json += "\"umidade_atm\":" + String(leituraAtual.umidadeAtm) + ",";
-  json += "\"umidade_solo\":" + String(leituraAtual.umidadeSolo) + ",";
-  json += "\"pressao_atm\":" + String(leituraAtual.pressaoAtm) + ",";
-  json += "\"luminosidade\":" + String(leituraAtual.luminosidade);
-
+  json += "\"temperatura\":" + String(leituraAtual.temperatura, 2) + ",";
+  json += "\"umidade_atm\":" + String(leituraAtual.umidadeAtm, 2) + ",";
+  json += "\"umidade_solo\":" + String(leituraAtual.umidadeSolo, 2) + ",";
+  json += "\"pressao_atm\":" + String(leituraAtual.pressaoAtm, 2) + ",";
+  json += "\"luminosidade\":" + String(leituraAtual.luminosidade, 2);
   json += "}";
 
   Serial.println("Enviando JSON:");
@@ -121,6 +122,7 @@ void enviar_dados() {
 
   http.end();
 }
+
 
 void mensagem() {
   Serial.print(leituraAtual.temperatura);
